@@ -25,11 +25,11 @@ Portafolio de proyectos de ingeniería que he diseñado y construido. Van desde 
 - **Sistemas embebidos:** programación de microcontroladores y adquisición de datos.
 - **Software e IA:** Python, procesamiento de datos y modelos de inteligencia artificial.
 - **Diseño de hardware:** fuentes de alimentación, filtros EMI y amplificadores de audio clase D.
-- **Herramientas:** Proteus (simulación), EasyEDA (esquemáticos y PCB), fabricación con JLCPCB <!-- agregar más: Arduino IDE, Python, Git... -->
+- **Herramientas:** Proteus (simulación), EasyEDA (esquemáticos y PCB), fabricación con JLCPCB
 
 ---
 
 ## 📬 Contacto
 
-- LinkedIn: <!-- completar -->
-- CV: <!-- completar: enlace al CV en PDF -->
+- LinkedIn: [erich-leon-florez](https://www.linkedin.com/in/erich-leon-florez-9677503a6)
+- CV: [descargar en PDF](docs/CV_ErichLeon.pdf)
