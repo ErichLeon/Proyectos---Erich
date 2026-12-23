@@ -6,6 +6,8 @@
 
 **Contexto:** proyecto en pareja para el curso Diseño Electrónico 1
 
+**Mi aporte:** hice el diseño del circuito, los cálculos, la simulación, el programa del Arduino, el armado del prototipo y las pruebas.
+
 ## Objetivo
 
 Mantener comida en el plato sin usar horarios fijos. El sistema mide el peso: abre la compuerta cuando queda poco alimento y la cierra cuando el plato se llena.
@@ -14,7 +16,7 @@ Mantener comida en el plato sin usar horarios fijos. El sistema mide el peso: ab
 
 ```
 Celda de carga → AD620 → Disparador Schmitt (LM358) → Arduino UNO → Servomotor
-   (1 kg)          └───→ Comparador (LM339) → LED de aviso
+   (1 kg)          └───→ Comparador (LM339) → LED de estado
 ```
 
 | Etapa | Diseño |
@@ -22,7 +24,7 @@ Celda de carga → AD620 → Disparador Schmitt (LM358) → Arduino UNO → Serv
 | Sensor | Celda de carga de 1 kg y 1 mV/V. Con 5 V entrega 5 µV por gramo |
 | Amplificación | AD620 con RG = 49.9 Ω, ganancia teórica de 991 |
 | Decisión | LM358 como disparador Schmitt, con umbrales de 1.25 V y 2.00 V |
-| Aviso | LM339 con referencia de 1.25 V. El LED enciende cuando falta alimento |
+| Aviso | LM339 con referencia de 1.25 V y dos LED: uno indica que falta alimento y el otro, que hay suficiente |
 | Control | Arduino UNO lee la salida del Schmitt y mueve el servomotor |
 
 ## Umbrales de peso
@@ -53,9 +55,11 @@ Con una fuente de 5 V, la salida alta del LM358 no llega a 5 V. En la simulació
 
 ![Simulación del circuito en Proteus](hardware/esquematico.png)
 
-En la simulación, dos fuentes de tensión reemplazan a la celda de carga.
+En la simulación, dos fuentes de tensión reemplazan a la celda de carga. Solo aparece el LED que indica que falta alimento; el segundo se agregó en el prototipo.
 
 ## Resultados
+
+El prototipo funcionó: la compuerta se abría cuando el peso bajaba del umbral mínimo y se cerraba cuando el plato se llenaba.
 
 ![Circuito en protoboard con el Arduino UNO](fotos/circuito.jpg)
 
