@@ -12,6 +12,7 @@ Portafolio de proyectos de ingeniería que he diseñado y construido. Van desde 
 |---|---|---|---|
 | [Amplificador de guitarra de dos canales (30 W)](analogicos/amplificador-guitarra/) | Analógico | TL072, ecualizador de 3 bandas, distorsión por diodos, TPA3118D2 clase D, fuente propia, Proteus, EasyEDA, JLCPCB | ✅ Terminado |
 | [Lector de señales EMG](hibridos/lector-emg/) | Híbrido | Instrumentación biomédica, microcontrolador, procesamiento de señales | ✅ Terminado |
+| [Dispensador automático de alimento](hibridos/dispensador-alimento/) | Híbrido | Celda de carga, AD620, disparador Schmitt, Arduino UNO, servomotor, Proteus | ✅ Prototipo probado |
 | [Predicción de complicaciones en pacientes hipertensos](software-ia/prediccion-hipertension/) | Software / IA | Python, pandas, scikit-learn, PyTorch (GRU y MLP) | ✅ Terminado |
 
 <!-- Para añadir un proyecto: copia docs/plantilla-proyecto.md a una carpeta nueva y agrega una fila a esta tabla. -->
