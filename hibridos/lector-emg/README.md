@@ -1,48 +1,64 @@
-# 💪 Lector de señales EMG
+# Lector de señales EMG
 
-> Sistema para adquirir señales electromiográficas (EMG) de los músculos. Combina un circuito analógico que acondiciona la señal con un microcontrolador que la digitaliza.
+> Circuito que acondiciona la señal eléctrica de los músculos (electromiografía, EMG) para que el ADC de un microcontrolador pueda leerla.
 
-![Foto del lector EMG](fotos/lector-emg.jpg)
-<!-- Sube una foto a la carpeta fotos/ con este nombre, o cambia la ruta. -->
+![Respuesta en frecuencia calculada de los filtros](calculos/respuesta_filtros.png)
 
-## 🎯 Objetivo
-<!-- ¿Para qué sirve? p. ej. medir la activación muscular, controlar un dispositivo, uso académico. -->
+**Fecha:** octubre – noviembre 2026
 
-## 🧩 Arquitectura del sistema
+## Objetivo
+
+La señal EMG de superficie es pequeña y se mezcla con ruido: movimiento de los electrodos a baja frecuencia e interferencia a alta frecuencia. El circuito la amplifica, conserva la banda útil y la lleva al rango de un ADC.
+
+## Cadena de señal
 
 ```
-Electrodos → Amplificador de instrumentación → Filtros (pasa-banda / notch 60 Hz)
-           → Rectificación / envolvente → ADC del microcontrolador → PC / visualización
+Electrodos → Amplificador de → Pasa-altos → Pasa-bajos → Desplazamiento → Protección → ADC
+(jack)       instrumentación   4.º orden    4.º orden    de nivel         y filtro RC
 ```
-<!-- Ajusta el diagrama a tu diseño real. -->
 
-## ⚙️ Especificaciones
-| Parámetro | Valor |
+| Etapa | Diseño |
 |---|---|
-| Ganancia total | <!-- p. ej. 1000 V/V --> |
-| Ancho de banda | <!-- p. ej. 20–500 Hz --> |
-| Amplificador de instrumentación | <!-- p. ej. AD620, INA128 --> |
-| Microcontrolador | <!-- p. ej. Arduino Uno, ESP32 --> |
-| Frecuencia de muestreo | <!-- p. ej. 1 kHz --> |
-| Alimentación | <!-- p. ej. baterías ±9 V (por seguridad, aislado de la red) --> |
+| Entrada | Jack para electrodos y amplificador de instrumentación en zócalo DIP-8 |
+| Ganancia | Dos resistencias de 1.3 kΩ en paralelo (650 Ω), unas 77 veces con un AD620 o equivalente |
+| Pasa-altos | Sallen-Key de 4.º orden con TL072 |
+| Pasa-bajos | Sallen-Key de 4.º orden con TL072 |
+| Banda de paso calculada | 16 a 542 Hz a −3 dB |
+| Salida al ADC | Desplazamiento de nivel, diodos Schottky BAT85 y filtro RC de 2.2 kΩ y 100 nF |
 
-## 🔌 Hardware
-- Esquemáticos y PCB: [`hardware/`](hardware/)
-<!-- Explica cada etapa analógica y por qué elegiste esos valores. -->
+## Esquemático
 
-## 💻 Firmware
-- Código: [`firmware/`](firmware/)
-<!-- Qué hace el código: lectura del ADC, filtrado digital, envío por serial/Bluetooth. -->
+[![Esquemático del lector EMG](hardware/esquematico.png)](hardware/esquematico.pdf)
 
-## 📊 Resultados
-- Datos de ejemplo: [`datos/`](datos/)
-<!-- Gráficas de la señal en reposo y en contracción, capturas del osciloscopio o del Serial Plotter. -->
+**Correcciones pendientes en esta versión del plano:**
 
-## ⚠️ Seguridad
-<!-- Cómo protegiste al usuario: alimentación por baterías, aislamiento, etc. -->
+- Intercambiar los pines 4 y 8 de los TL072: el 4 es la alimentación negativa y el 8, la positiva.
+- Intercambiar las entradas de U2.1, para que R3 realimente la entrada inversora.
+- Usar un regulador de 3.3 V en U6. El plano indica un AMS1117-5.0, que entrega 5 V.
+- Definir de dónde salen los ±9 V.
 
-## 🧠 Lo que aprendí
-<!-- Problemas como el ruido de 60 Hz o los artefactos de movimiento, y cómo los resolviste. -->
+## Filtros
 
-## 🛠️ Herramientas
-<!-- p. ej. KiCad, Arduino IDE, Python/MATLAB para graficar, osciloscopio -->
+Cada filtro une dos etapas Sallen-Key de 2.º orden con ganancia unitaria. Los factores de calidad, cercanos a 0.54 y 1.31, dan una respuesta tipo Butterworth, plana en la banda de paso.
+
+| Filtro | Etapa 1 | Etapa 2 |
+|---|---|---|
+| Pasa-altos | 41.7 kΩ, 48.7 kΩ y 2 × 220 nF | 17.4 kΩ, 118 kΩ y 2 × 220 nF |
+| Pasa-bajos | 2 × 3.3 kΩ, 100 nF y 82 nF | 2 × 7.5 kΩ, 100 nF y 15 nF |
+
+La gráfica usa valores nominales y op-amps ideales. No es una medición. Se genera con [`respuesta_filtros.py`](calculos/respuesta_filtros.py).
+
+## Pruebas con un filtro notch de 60 Hz
+
+La interferencia de la red eléctrica (60 Hz) cae dentro de la banda útil, así que el pasa-altos y el pasa-bajos no la eliminan. Por eso simulamos en Proteus varios filtros notch con distintos valores. Ninguno dio el resultado esperado:
+
+- **Poca atenuación:** no reducían lo suficiente la señal de 60 Hz.
+- **Distorsión en la banda:** la ganancia subía en otras frecuencias y deformaba la señal EMG.
+
+El diseño quedó sin notch, para no alterar la señal útil.
+
+**Qué probaría en una segunda versión:** un notch digital después del ADC, que no depende de la tolerancia de los componentes, y reducir la interferencia desde la entrada con cables blindados y un circuito de pierna derecha (*driven right leg*).
+
+## Herramientas
+
+EasyEDA para el esquemático y la PCB. Proteus para las simulaciones. Python, NumPy y Matplotlib para el cálculo de los filtros.
